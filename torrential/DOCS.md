@@ -46,8 +46,10 @@ choose **torrential** in the sidebar if you turned on **Show in sidebar**:
   device. The page says so when it has.
 - **Paired devices** lists each device, when it was last seen and from where,
   and **Remove** locks one out at once.
-- The links at the top open torrential itself: at `domain` when it is set,
-  and on the home network.
+- The addresses at the top are where torrential answers: on the home
+  network, and at `domain` when it is set. An `https://` address has a
+  **Copy** button instead of a link: paste it into the browser's address bar
+  (see [Troubleshooting](#troubleshooting) for why).
 
 Only Home Assistant administrators see the page. It is served on Home
 Assistant's internal network, port 47920 of the Supervisor's bridge, and
@@ -361,6 +363,11 @@ key is kept in torrential's `config.yaml`, in the app's data folder.
   172.30.32.1:47920` when something else on the host uses port 47920 on Home
   Assistant's internal network. torrential itself keeps working; pair from
   the log with `hassio.app_stdin` and `pair`.
+- **"torrential answers only at its own address" when you open it over
+  HTTPS:** torrential refuses an HTTPS visit that a link on another website
+  started, such as one on Home Assistant's pages, a dashboard or a chat app.
+  Type or paste the address into the address bar, open a bookmark, or scan
+  the QR code; those work. A link to a plain `http://` address isn't affected.
 - **Pairing fails with "torrential answers only at its own address":** you
   opened it at an HTTPS name that isn't `domain`. Use the `domain` address,
   or a plain HTTP one.

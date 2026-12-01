@@ -41,9 +41,69 @@
     return /[.?!]$/.test(text) ? text : text + ".";
   }
 
+  // torrential refuses an HTTPS visit that a page on another site started,
+  // such as a click on this page inside Home Assistant (browsers say so in
+  // Sec-Fetch-Site, which they send over HTTPS only). So an HTTPS address is
+  // offered to copy and paste into the address bar, which it accepts; a plain
+  // HTTP one stays a link.
+  function address(url, label) {
+    var text = url.replace(/^https?:\/\//, "");
+    if (!/^https:/i.test(url)) {
+      var a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = text;
+      if (label) appendLabel(a, label);
+      return a;
+    }
+    $("https-note").hidden = false;
+    var box = document.createElement("span");
+    box.className = "copy";
+    var shown = document.createElement("span");
+    shown.className = "address";
+    shown.textContent = text;
+    box.appendChild(shown);
+    if (label) appendLabel(box, label);
+    var button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Copy";
+    button.title = "Copy " + url + ", then paste it into the address bar";
+    button.addEventListener("click", function () {
+      copy(url, shown).then(function (copied) {
+        button.textContent = copied ? "Copied" : "Selected";
+        setTimeout(function () { button.textContent = "Copy"; }, 2000);
+      });
+    });
+    box.appendChild(button);
+    return box;
+  }
+
+  function appendLabel(el, label) {
+    el.appendChild(document.createTextNode(" "));
+    var small = document.createElement("small");
+    small.textContent = "(" + label.toLowerCase() + ")";
+    el.appendChild(small);
+  }
+
+  // copy URL -> true once it is on the clipboard. Home Assistant's frame may
+  // not allow that, and then the text is selected for the person to copy.
+  function copy(url, shown) {
+    var select = function () {
+      var range = document.createRange();
+      range.selectNodeContents(shown);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      return false;
+    };
+    if (!navigator.clipboard || !navigator.clipboard.writeText) return Promise.resolve(select());
+    return navigator.clipboard.writeText(url).then(function () { return true; }, select);
+  }
+
   function link(el, url) {
-    el.href = url;
-    el.textContent = url.replace(/^https?:\/\//, "");
+    el.textContent = "";
+    el.appendChild(address(url));
   }
 
   function ago(seconds) {
@@ -80,15 +140,7 @@
     linksShown = true;
     var nav = $("links");
     links.forEach(function (l) {
-      var a = document.createElement("a");
-      a.href = l.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.textContent = l.url.replace(/^https?:\/\//, "") + " ";
-      var small = document.createElement("small");
-      small.textContent = "(" + l.label.toLowerCase() + ")";
-      a.appendChild(small);
-      nav.appendChild(a);
+      nav.appendChild(address(l.url, l.label));
     });
   }
 

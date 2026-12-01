@@ -14,6 +14,10 @@
     <nav id="links" aria-label="Open torrential"></nav>
   </header>
 
+  <p id="https-note" class="muted" hidden>
+    Copy an HTTPS address and paste it into the address bar, or scan the QR code.
+    torrential doesn't open over HTTPS from a link on another site, such as this page.
+  </p>
   <p id="problem" class="notice error" role="alert" hidden></p>
   <p id="unreachable" class="notice" hidden></p>
 
@@ -26,10 +30,10 @@
           <p class="code" id="code" aria-label="Pairing code"></p>
           <p class="muted" id="expires"></p>
           <ol>
-            <li>Scan the QR code with a phone, or open <a id="pair-url" target="_blank" rel="noopener"></a></li>
-            <li>Or open <a id="address" target="_blank" rel="noopener"></a> and enter the code</li>
-            <li id="lan-row" hidden>On the home network, <a id="lan" target="_blank" rel="noopener"></a> works too</li>
-            <li id="tailnet-row" hidden>On your tailnet, <a id="tailnet" target="_blank" rel="noopener"></a> works too</li>
+            <li>Scan the QR code with a phone, or open <span id="pair-url"></span></li>
+            <li>Or open <span id="address"></span> and enter the code</li>
+            <li id="lan-row" hidden>On the home network, <span id="lan"></span> works too</li>
+            <li id="tailnet-row" hidden>On your tailnet, <span id="tailnet"></span> works too</li>
           </ol>
           <p class="muted">A code pairs one device, and stops working after five wrong tries.</p>
         </div>

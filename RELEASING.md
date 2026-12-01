@@ -27,8 +27,8 @@ update. The four-part form sorts correctly (checked with awesomeversion
 - `version` is the torrential tag from the Dockerfile, optionally plus
   `.<revision>`.
 - `torrential/CHANGELOG.md` has a `## <version>` section.
-- If the Dockerfile instructions, `rootfs/`, or the options in `config.yaml`
-  changed, `version` must be higher than on `main`. The error message names
+- If the Dockerfile instructions, `rootfs/`, `mdns-alias/`, `panel/`, or the
+  options in `config.yaml` changed, `version` must be higher than on `main`. The error message names
   the version to use. Edits to comments, docs, translations and the `image`
   key don't need a bump.
 
