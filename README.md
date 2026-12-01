@@ -31,6 +31,7 @@ Install app → ⋮ → Repositories**, then install **torrential**.
 Browser ─────────HTTPS──> Cloudflare edge ──tunnel──> cloudflared ─────┐
 Tailnet devices ─HTTP(S)─> Tailscale Serve (torrential.<tailnet>.ts.net)┼─> torrential :47919 ─> /data, /media
 Home network ────HTTP────> homeassistant.local:47919 ──────────────────┘   (one app container, on the host's network)
+Home Assistant ──Ingress─> torrential-panel ──loopback──> torrential's device API (pairing codes, devices)
 ```
 
 The app's Dockerfile starts from the official `ghcr.io/nexxeln/torrential`
@@ -38,13 +39,18 @@ image, adds the `tailscale`, `cloudflared` and `yq` binaries from their
 official images, and wraps the upstream `torrential engine run --server` with
 [`run.sh`](torrential/rootfs/ha/run.sh), which writes the app's options into
 torrential's `config.yaml`. [`mdns-alias`](torrential/mdns-alias/) is this
-repository's own small mDNS responder, for the optional `mdns_hostname`.
+repository's own small mDNS responder, for the optional `mdns_hostname`, and
+[`panel`](torrential/panel/) is the app's page in Home Assistant, where
+administrators make pairing codes and remove devices.
 
 torrential has no accounts: a device gets in by pairing with a code that only
-the server can make. [`pair.sh`](torrential/rootfs/ha/pair.sh) prints that
-code in the app's Log tab, and the tunnels are set up so that torrential sees
-their visitors as devices that have to pair, not as the server itself. The
-[smoke test](.github/scripts/smoke_test.sh) checks that on every build.
+the server can make. The app's page makes those codes, as the server, and
+[`pair.sh`](torrential/rootfs/ha/pair.sh) prints one in the Log tab at first
+start. [`commands.sh`](torrential/rootfs/ha/commands.sh) runs torrential's
+command line for the `hassio.app_stdin` action. The tunnels are set up so that
+torrential sees their visitors as devices that have to pair, not as the server
+itself. The [smoke test](.github/scripts/smoke_test.sh) checks that on every
+build.
 
 ## Releases
 

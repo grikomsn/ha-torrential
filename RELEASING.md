@@ -9,7 +9,7 @@ the image tag the Supervisor pulls, and whether an update is offered.
 ```text
 <torrential tag>[.<revision>]
 0.7.0      torrential 0.7.0
-0.7.0.1    same torrential, first packaging change (scripts, mdns-alias, Tailscale, cloudflared, yq, options)
+0.7.0.1    same torrential, first packaging change (scripts, mdns-alias, panel, Tailscale, cloudflared, yq, options)
 0.7.1      next torrential release (revision resets)
 ```
 
@@ -35,7 +35,9 @@ update. The four-part form sorts correctly (checked with awesomeversion
 The amd64 build also runs [`smoke_test.sh`](.github/scripts/smoke_test.sh),
 which starts the image and checks that torrential answers, that the options
 reach its `config.yaml`, that a request arriving through a proxy on
-`127.0.0.1` has to pair, and that a device can pair through the `domain`.
+`127.0.0.1` has to pair, that a device can pair through the `domain`, that
+commands sent to stdin run (and refuse what they should), and that the panel
+lists devices, makes codes and answers only its allowed client.
 
 To run it yourself: `docker build -t ha-torrential:dev torrential` and then
 `.github/scripts/smoke_test.sh ha-torrential:dev`.
@@ -48,7 +50,7 @@ To run it yourself: `docker build -t ha-torrential:dev torrential` and then
 | --- | --- | --- |
 | **GitHub Actions** | Action versions and commit SHAs | Nothing. It merges itself when CI passes. |
 | **torrential** | Dockerfile tag and digest, and `version` in `config.yaml` | Read the [release notes](https://github.com/nexxeln/torrential/releases), add a `## <new version>` CHANGELOG section, then merge. |
-| **Tailscale, cloudflared and yq** | Dockerfile tag and digest, including the Go image that builds `mdns-alias` | Bump `version` to the next revision (CI names it), add a CHANGELOG section, then merge. |
+| **Tailscale, cloudflared and yq** | Dockerfile tag and digest, including the Go image that builds `mdns-alias` and `panel` | Bump `version` to the next revision (CI names it), add a CHANGELOG section, then merge. |
 
 The packaging leans on three things in torrential that a release could
 change, so look for them in its release notes:
@@ -60,6 +62,10 @@ change, so look for them in its release notes:
   `public_address`, `downloads.dir` and `plays.max`.
 - **The command line's JSON.** [`pair.sh`](torrential/rootfs/ha/pair.sh)
   reads `torrential engine status --json` and `torrential devices --json`.
+- **The device API.** [`panel`](torrential/panel/) calls `GET /api/devices`,
+  `POST /api/devices/add` and `POST /api/devices/remove` over loopback, as the
+  server, and the page reads their JSON (`devices`, `offer` with `qr`,
+  `unreachable`). The smoke test covers all three.
 
 ## Publishing
 

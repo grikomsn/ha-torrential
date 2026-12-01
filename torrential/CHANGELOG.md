@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.0.2
+
+- torrential's own page in Home Assistant (**Open Web UI**, or the sidebar):
+  make a pairing code with a QR code at any time, see the paired devices and
+  remove them, without restarting the app. Only administrators see it, and it
+  is served on Home Assistant's internal network only.
+- Commands sent with the `hassio.app_stdin` action run torrential's command
+  line, with the output in the Log tab: `pair` for a new code, `devices`,
+  `indexers add …`, `setup …` and so on. API keys are hidden in the log, and
+  commands that would get in the way of the app are refused.
+- The docs explain how to drive the app from your own computer with
+  `torrential connect`.
+- **Open Web UI** now opens the app's page, which links to torrential at its
+  own addresses, instead of guessing one from Home Assistant's address.
+
 ## 0.7.0.1
 
 - New `mdns_hostname` option: an extra name on the home network, such as

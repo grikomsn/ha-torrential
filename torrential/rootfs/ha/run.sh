@@ -10,6 +10,11 @@ OPTIONS=/data/options.json
 CONFIG=/data/config/config.yaml
 RUN_DIR=/tmp/ha
 PORT=47919
+# The app's page in Home Assistant. With the host's network, Ingress connects
+# to the Supervisor bridge's gateway address at `ingress_port` (config.yaml),
+# and the Supervisor's Ingress proxy is the only client.
+PANEL_LISTEN=172.30.32.1:47920
+PANEL_CLIENT=172.30.32.2
 
 log() { echo "[ha-torrential] $*"; }
 die() { echo "[ha-torrential] ERROR: $*" >&2; exit 1; }
@@ -168,8 +173,22 @@ else
   log "mDNS: disabled"
 fi
 
+# pair.sh, from here and from the `pair` command, names it too.
+export MDNS_HOSTNAME="$mdns_hostname"
+
+# --- The app's page in Home Assistant (Ingress) ----------------------------------
+# Pairing codes with a QR code, and the paired devices, without a restart.
+forever panel /usr/local/bin/torrential-panel --listen "$PANEL_LISTEN" --allow "$PANEL_CLIENT" --domain "$url" --mdns "$mdns_hostname" --port "$PORT"
+
+# --- Commands sent with the hassio.app_stdin action -------------------------------
+# A command run in the background gets /dev/null for stdin, so the reader gets
+# the app's stdin on another descriptor. torrential itself reads none.
+exec 3<&0
+/ha/commands.sh <&3 3<&- &
+exec 3<&-
+
 # Shows a pairing code in the Log tab once the engine is up.
-PAIR_ON_START="$(opt pair_on_start)" MDNS_HOSTNAME="$mdns_hostname" /ha/pair.sh &
+PAIR_ON_START="$(opt pair_on_start)" /ha/pair.sh &
 
 log "Downloads: $downloads (removed downloads go to $downloads/Trash)"
 if [ -n "$url" ]; then
@@ -177,4 +196,4 @@ if [ -n "$url" ]; then
 else
   log "Starting torrential on the home network on port $PORT"
 fi
-exec torrential engine run --server
+exec torrential engine run --server </dev/null

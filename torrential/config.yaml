@@ -1,5 +1,5 @@
 name: torrential
-version: "0.7.0.1"
+version: "0.7.0.2"
 slug: torrential
 description: >-
   Find films and shows and watch them on your phone, computer or TV while
@@ -26,7 +26,19 @@ host_network: true
 # Without the host's UTS namespace the container's hostname would be the app
 # slug, and pairing links would name <slug>.local instead of the host.
 host_uts: true
-webui: "http://[HOST]:[PORT:47919]/"
+# The app's page in Home Assistant (Open Web UI, and the sidebar when shown
+# there): pairing codes with a QR code, and the paired devices. It is served by
+# torrential-panel on Home Assistant's internal network only; run.sh passes the
+# same port. It links to torrential itself, at the addresses it answers.
+ingress: true
+ingress_port: 47920
+panel_icon: mdi:television-play
+panel_title: torrential
+# Only administrators see the page: it can add and remove devices.
+panel_admin: true
+# Commands sent with the hassio.app_stdin action (administrators only) run
+# torrential's command line; see commands.sh.
+stdin: true
 # Answers 200 to anyone, paired or not.
 watchdog: "http://[HOST]:[PORT:47919]/.well-known/torrential"
 # Downloads go to /media or /share so other apps and the media browser see

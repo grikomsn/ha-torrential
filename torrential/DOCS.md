@@ -25,16 +25,38 @@ either or both of:
    `https://github.com/grikomsn/ha-torrential`.
 2. Install **torrential**. Home Assistant downloads the prebuilt image
    (`ghcr.io/grikomsn/ha-torrential`, signed with Cosign).
-3. Start the app and open the **Log** tab.
+3. Start the app, then press **Open Web UI**. That opens torrential's page in
+   Home Assistant, where you pair your devices. Turn on **Show in sidebar** to
+   keep it a click away.
 
 ## First run: pair a device
 
 torrential has no accounts. A device gets in with a six-digit code, and holds
 a cookie from then on. A device that isn't paired sees the pairing page and
-nothing else.
+nothing else. Only the server itself can make a code, and a paired device
+can't add or remove others.
 
-Only the server itself can make a code, so this app prints one in the **Log**
-tab at every start while no device is paired:
+### On torrential's page in Home Assistant
+
+Press **Open Web UI** on the app's page (**Settings → Apps → torrential**), or
+choose **torrential** in the sidebar if you turned on **Show in sidebar**:
+
+- **Make a pairing code** shows the code, a QR code for a phone's camera, and
+  the addresses to open on a TV. The code works for 10 minutes and pairs one
+  device. The page says so when it has.
+- **Paired devices** lists each device, when it was last seen and from where,
+  and **Remove** locks one out at once.
+- The links at the top open torrential itself: at `domain` when it is set,
+  and on the home network.
+
+Only Home Assistant administrators see the page. It is served on Home
+Assistant's internal network, port 47920 of the Supervisor's bridge, and
+answers only Home Assistant's own proxy, so the home network can't reach it.
+
+### In the Log tab
+
+While no device is paired, the app also prints a code in the **Log** tab at
+every start:
 
 ```text
 [pairing] Pair a phone, computer or TV. The code works for 10 minutes:
@@ -43,13 +65,11 @@ tab at every start while no device is paired:
 [pairing]   or    http://192.168.1.23:47919  on the home network
 ```
 
-Open the link on the device, or open the address and type the code. A code
-pairs one device.
-
-To pair another device, turn on `pair_on_start`, restart the app and use the
-new code from the log. Turn the option off afterwards. A paired device can't
-add or remove devices. To list or remove them, see
-[Running torrential commands](#running-torrential-commands).
+Open the link on the device, or open the address and type the code. To print
+a new code without a restart, send `pair` to the app (see
+[Commands from Home Assistant](#commands-from-home-assistant)). With
+`pair_on_start` on, a code is printed at every start, not only while no
+device is paired.
 
 ## Options
 
@@ -58,7 +78,7 @@ add or remove devices. To list or remove them, see
 | `domain` | The one public address, for example `tv.example.com`. `https://` is added for you. Pairing links use it. Needed for Cloudflare Tunnel and for HTTPS on Tailscale. Leave empty on the home network. |
 | `downloads_dir` | Where downloads you keep are saved: a folder inside `/media` or `/share`. Default `/media/torrential`. |
 | `plays_max` | The most space that what you watch may take up, such as `20GiB`, or `none`. Default `20GiB`. |
-| `pair_on_start` | Print a pairing code at every start, not only while no device is paired. |
+| `pair_on_start` | Print a pairing code in the log at every start, not only while no device is paired. The app's page makes codes at any time without it. |
 | `mdns_hostname` | An extra name on the home network, such as `couch-potato` for `http://couch-potato.local:47919`. See [A name of its own](#a-name-of-its-own). |
 | `cloudflare_tunnel_token` | Turns on the built-in Cloudflare Tunnel. |
 | `tailscale`, `tailscale_auth_key`, `tailscale_hostname`, `tailscale_funnel` | Turn on the built-in Tailscale node. |
@@ -225,31 +245,97 @@ pairing lines in the log name the new one too.
 
 ## Running torrential commands
 
-Some things have no option here and no button for a paired device: listing
-and removing devices, and adding indexers. They take the `torrential` command
-inside the app's container. You need a shell on the host with Docker access,
-for example the *Advanced SSH & Web Terminal* app with protection mode off:
+torrential has a command line for what its web app has no button for, such as
+adding indexers or changing how titles are ranked. There are three ways to
+use it with this app.
+
+### From your own computer
+
+The command line can drive the engine on another machine. Install torrential
+on your computer and connect it to the app once, with a code from the app's
+page:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/nexxeln/torrential/main/install.sh | sh
+torrential connect http://homeassistant.local:47919/pair#482913
+```
+
+`connect` takes the pairing link, or the address and `--code 482913`. Your
+computer is then a paired device, and from then on its commands run on Home
+Assistant: `torrential search`, `get`, `status`, `pause`, `rm`, `tv`,
+`indexers` and the rest. `torrential connect --local` goes back to your computer's own engine.
+
+As a paired device it can't add or remove devices, choose a download folder
+(downloads go to `downloads_dir`) or read a `.torrent` file on Home
+Assistant. Use the app's page for devices, and a magnet link or URL for a
+torrent.
+
+### Commands from Home Assistant
+
+The app runs a command sent to it with the **`hassio.app_stdin`** action and
+prints its output in the **Log** tab. Only administrators may use the action.
+Try it in **Settings → Developer tools → Actions**, in YAML mode:
+
+```yaml
+action: hassio.app_stdin
+data:
+  app: abcd1234_torrential  # the app's slug
+  input: devices
+```
+
+The slug is the part of the app page's address just before `/info`. On a Home
+Assistant release older than the one that renamed add-ons to apps, the
+action is `hassio.addon_stdin` and the key is `addon:` instead of `app:`.
+
+`input` is a torrential command line, without `torrential` in front:
+
+| Input | Does |
+| --- | --- |
+| `pair` | Prints a new pairing code, as at first start. |
+| `devices` | Lists the paired devices. |
+| `devices remove 3f9a0c2e` | Locks a device out. |
+| `indexers` | Lists the indexers. |
+| `setup --screen tv --playback hevc` | Ranks titles for a 1080p TV that plays HEVC. |
+| `status` | Lists the downloads. |
+| `help` | Lists these. |
+
+The input is split at spaces and isn't run by a shell. For an argument with
+spaces in it, give the arguments as a list:
+
+```yaml
+input:
+  args: [indexers, add, "http://homeassistant.local:9696", --key, "<api key>"]
+```
+
+The log shows each command line with the value after `--key` hidden, then the
+output, then `done` or `failed`. A command is stopped after five minutes.
+Commands that would get in the way of the app, such as `update`, `connect`,
+`server`, `tui` or `engine stop`, are refused with the reason.
+
+You can put an action like this in a script or behind a dashboard button,
+such as one that runs `pair`.
+
+### With Docker on the host
+
+With a shell on the host that has Docker access, for example the *Advanced
+SSH & Web Terminal* app with protection mode off, the command line runs
+inside the app's container as the server itself:
 
 ```sh
 docker exec -it "$(docker ps -qf name=torrential)" torrential devices
-docker exec -it "$(docker ps -qf name=torrential)" torrential devices remove 3f9a0c2e
-docker exec -it "$(docker ps -qf name=torrential)" torrential devices add
 ```
-
-`torrential setup` sets the screen and language that titles are ranked for,
-and `torrential --help` lists the rest.
 
 ### Private and local trackers
 
 To search trackers torrential lacks, run Prowlarr or Jackett and give
-torrential its address and API key:
+torrential its address and API key, from your computer once it is connected:
 
 ```sh
-docker exec -it "$(docker ps -qf name=torrential)" \
-  torrential indexers add http://homeassistant.local:9696 --key <api key>
+torrential indexers add http://homeassistant.local:9696 --key <api key>
 ```
 
-The key is kept in torrential's `config.yaml`, in the app's data folder.
+or from Home Assistant with `hassio.app_stdin` and the `args` list above. The
+key is kept in torrential's `config.yaml`, in the app's data folder.
 
 ## Backups and updates
 
@@ -268,8 +354,13 @@ The key is kept in torrential's `config.yaml`, in the app's data folder.
 
 - **App stops right after start:** the log says which option is wrong, for
   example `plays.max "lots" is not a size`.
-- **No pairing code in the log:** codes are printed while no device is
-  paired, or with `pair_on_start`. Restart the app for a fresh one.
+- **No pairing code in the log:** codes are printed at start while no
+  device is paired, or with `pair_on_start`. Make one on the app's page, or
+  send `pair` with `hassio.app_stdin`, instead of restarting.
+- **The app's page doesn't open:** the log says `could not listen on
+  172.30.32.1:47920` when something else on the host uses port 47920 on Home
+  Assistant's internal network. torrential itself keeps working; pair from
+  the log with `hassio.app_stdin` and `pair`.
 - **Pairing fails with "torrential answers only at its own address":** you
   opened it at an HTTPS name that isn't `domain`. Use the `domain` address,
   or a plain HTTP one.

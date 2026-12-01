@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>torrential</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>torrential</h1>
+    <nav id="links" aria-label="Open torrential"></nav>
+  </header>
+
+  <p id="problem" class="notice error" role="alert" hidden></p>
+  <p id="unreachable" class="notice" hidden></p>
+
+  <section aria-labelledby="pair-title">
+    <h2 id="pair-title">Pair a device</h2>
+    <div id="offer" hidden>
+      <div class="offer">
+        <div class="qr" id="qr" role="img" aria-label="QR code of the pairing link"></div>
+        <div class="how">
+          <p class="code" id="code" aria-label="Pairing code"></p>
+          <p class="muted" id="expires"></p>
+          <ol>
+            <li>Scan the QR code with a phone, or open <a id="pair-url" target="_blank" rel="noopener"></a></li>
+            <li>Or open <a id="address" target="_blank" rel="noopener"></a> and enter the code</li>
+            <li id="lan-row" hidden>On the home network, <a id="lan" target="_blank" rel="noopener"></a> works too</li>
+            <li id="tailnet-row" hidden>On your tailnet, <a id="tailnet" target="_blank" rel="noopener"></a> works too</li>
+          </ol>
+          <p class="muted">A code pairs one device, and stops working after five wrong tries.</p>
+        </div>
+      </div>
+    </div>
+    <div id="no-offer" hidden>
+      <p>Make a code to let one more phone, computer or TV in. It works for 10 minutes and pairs one device.</p>
+    </div>
+    <p id="paired" class="notice ok" role="status" hidden></p>
+    <button type="button" id="make" class="primary">Make a pairing code</button>
+  </section>
+
+  <section aria-labelledby="devices-title">
+    <h2 id="devices-title">Paired devices</h2>
+    <p id="none" class="muted" hidden>No device is paired yet.</p>
+    <ul id="devices" class="devices"></ul>
+  </section>
+
+  <footer class="muted">
+    Only the people who can open this page in Home Assistant can add or remove devices.
+    A paired device can watch, but can't add or remove others.
+  </footer>
+</main>
+</body>
+</html>
