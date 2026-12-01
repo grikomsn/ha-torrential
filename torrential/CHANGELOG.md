@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0.3
+
+- The app's page offers an `https://` address to copy instead of as a link.
+  torrential refuses an HTTPS visit that a link on another site starts, so a
+  click from Home Assistant opened "torrential answers only at its own
+  address" instead of torrential. Pasting it into the address bar works.
+- The docs explain that error, and how to open torrential instead.
+
 ## 0.7.0.2
 
 - torrential's own page in Home Assistant (**Open Web UI**, or the sidebar):

@@ -5,7 +5,8 @@ Rules (see RELEASING.md):
      optionally followed by a packaging revision: 0.7.0 or 0.7.0.2.
   2. CHANGELOG.md has a `## <version>` heading.
   3. With --base <git ref> (pull requests): if anything that ends up in the
-     installed app changed (Dockerfile instructions, rootfs/, or config.yaml
+     installed app changed (Dockerfile instructions, rootfs/, the Go programs
+     in mdns-alias/ and panel/, or config.yaml
      other than `version` and `image`), `version` must be newer than on the base, as
      Home Assistant's Supervisor compares it (AwesomeVersion). A version may
      never go down.
@@ -32,6 +33,8 @@ UPSTREAM_RE = re.compile(
     r"^FROM\s+ghcr\.io/nexxeln/torrential:(?P<tag>\d+\.\d+\.\d+)(?:@|\s|$)", re.M
 )
 IGNORED_CONFIG_KEYS = {"version", "image"}
+# Folders the Dockerfile copies into the image.
+IN_IMAGE = [f"{APP}/rootfs", f"{APP}/mdns-alias", f"{APP}/panel"]
 
 errors: list[str] = []
 
@@ -105,7 +108,7 @@ def main() -> int:
             base_tag = upstream_tag(base_dockerfile)
 
             changed = subprocess.run(
-                ["git", "diff", "--name-only", args.base, "HEAD", "--", f"{APP}/rootfs"],
+                ["git", "diff", "--name-only", args.base, "HEAD", "--", *IN_IMAGE],
                 capture_output=True, text=True, check=True,
             ).stdout.split()
             if instructions(base_dockerfile) != instructions(Path(DOCKERFILE).read_text()):
