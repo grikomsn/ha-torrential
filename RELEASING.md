@@ -42,18 +42,50 @@ lists devices, makes codes and answers only its allowed client.
 To run it yourself: `docker build -t ha-torrential:dev torrential` and then
 `.github/scripts/smoke_test.sh ha-torrential:dev`.
 
-## Dependency updates (Renovate)
+## torrential updates (Sync torrential)
+
+The [Sync torrential workflow](.github/workflows/sync-torrential.yaml) runs
+every two hours (or from the Actions tab) and keeps one pull request,
+`torrential <version>`, on the `sync/torrential` branch. Its
+[script](.github/scripts/sync_torrential.py):
+
+1. Takes the newest torrential release whose multi-arch image is on GHCR.
+2. Updates the Dockerfile `FROM` (tag and index digest), `version` in
+   `config.yaml`, the version in `README.md`, and adds a CHANGELOG section
+   linking each torrential release it covers.
+3. Turns on auto-merge, so it merges once CI and the smoke test pass and the
+   Release workflow publishes it. It labels the PR **needs-review** and leaves
+   it for you instead when the release is a breaking one (a major bump, or a
+   minor bump before 1.0), or the upstream image's entrypoint, CMD,
+   environment, user, working directory or ports changed, or the config file
+   format (`crates/daemon/src/config.rs`) or the file layout
+   (`crates/daemon/src/paths.rs`) changed. The PR says which. Check those
+   against the scripts and the panel (see below), then merge.
+
+If a newer release comes out while the PR is open, the next run moves the same
+PR forward.
+
+It needs the `TORRENTIAL_SYNC_TOKEN` secret: a fine-grained token for this
+repository with Contents and Pull requests set to read and write. A pull
+request or merge made with the workflow's own `GITHUB_TOKEN` would start
+neither CI nor the Release workflow. When the token expires, the workflow
+fails at checkout; create a new one and replace the secret. Auto-merge waits
+for the checks that the `main` ruleset requires (`lint`, `Version and
+changelog` and both `build` jobs).
+
+## Other dependency updates (Renovate)
 
 [Renovate](renovate.json) opens PRs on Monday mornings (UTC):
 
 | PR | What it changes | What you do |
 | --- | --- | --- |
 | **GitHub Actions** | Action versions and commit SHAs | Nothing. It merges itself when CI passes. |
-| **torrential** | Dockerfile tag and digest, and `version` in `config.yaml` | Read the [release notes](https://github.com/nexxeln/torrential/releases), add a `## <new version>` CHANGELOG section, then merge. |
 | **Tailscale, cloudflared and yq** | Dockerfile tag and digest, including the Go image that builds `mdns-alias` and `panel` | Bump `version` to the next revision (CI names it), add a CHANGELOG section, then merge. |
 
-The packaging leans on three things in torrential that a release could
-change, so look for them in its release notes:
+The packaging leans on a few things in torrential that a release could
+change. The sync PR checks some of them; for a **needs-review** PR, look for
+them in its release notes (and in the upstream `crates/daemon/src/config.rs`
+and `crates/daemon/src/paths.rs`):
 
 - **Who counts as the server.** A request from `127.0.0.1` needs no pairing
   unless it carries `X-Forwarded-For` or names the `public_address`. Both

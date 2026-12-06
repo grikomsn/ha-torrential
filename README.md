@@ -23,7 +23,7 @@ Install app → ⋮ → Repositories**, then install **torrential**.
 
 | App | Description |
 | --- | --- |
-| [torrential](torrential/) | torrential 0.7.0 with built-in cloudflared and Tailscale. [Docs](torrential/DOCS.md) |
+| [torrential](torrential/) | torrential 0.7.1 with built-in cloudflared and Tailscale. [Docs](torrential/DOCS.md) |
 
 ## How it fits together
 
@@ -58,7 +58,8 @@ Versions follow torrential (`0.7.0`), with a fourth number for packaging-only
 changes (`0.7.0.1`). Each release publishes Cosign-signed `amd64`/`aarch64`
 images to `ghcr.io/grikomsn/ha-torrential` and a
 [GitHub release](https://github.com/grikomsn/ha-torrential/releases).
-Dependencies are kept current by Renovate. See [RELEASING.md](RELEASING.md).
+torrential itself is kept current by the **Sync torrential** workflow, other
+dependencies by Renovate. See [RELEASING.md](RELEASING.md).
 
 ## License and trademarks
 

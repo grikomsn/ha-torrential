@@ -7,18 +7,6 @@
   ],
   "schedule": ["before 6am on monday"],
   "labels": ["dependencies"],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "description": "Keep the app version in lockstep with the torrential image tag",
-      "managerFilePatterns": ["/^torrential/config\\.yaml$/"],
-      "matchStrings": ["version: \"(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:\\.\\d+)?\""],
-      "depNameTemplate": "ghcr.io/nexxeln/torrential",
-      "datasourceTemplate": "docker",
-      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
-      "autoReplaceStringTemplate": "version: \"{{{newValue}}}\""
-    }
-  ],
   "packageRules": [
     {
       "description": "GitHub Actions: one grouped PR, merged automatically once CI passes",
@@ -27,13 +15,9 @@
       "automerge": true
     },
     {
-      "description": "torrential: Dockerfile tag + digest and config.yaml version in one PR",
+      "description": "torrential: kept current by the Sync torrential workflow (.github/workflows/sync-torrential.yaml), which also writes the CHANGELOG. See RELEASING.md.",
       "matchPackageNames": ["ghcr.io/nexxeln/torrential"],
-      "groupName": "torrential",
-      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
-      "prBodyNotes": [
-        "Before merging: add a `## <new version>` section to `torrential/CHANGELOG.md` (the version check fails until you do), and read the torrential release notes for changes to config.yaml, pairing or how it treats requests from a proxy. See RELEASING.md."
-      ]
+      "enabled": false
     },
     {
       "description": "Tailscale, cloudflared and yq: one grouped PR; needs a packaging revision",
