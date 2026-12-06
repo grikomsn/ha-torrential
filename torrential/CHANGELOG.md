@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- torrential 0.7.1. Release notes: [0.7.1](https://github.com/nexxeln/torrential/releases/tag/v0.7.1).
+
 ## 0.7.0.3
 
 - The app's page offers an `https://` address to copy instead of as a link.
