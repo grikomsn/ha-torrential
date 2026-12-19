@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.1.1
+
+- cloudflared 2026.12.2 (was 2026.11.2). It now needs TLS 1.3 to reach
+  Cloudflare, so a firewall that inspects or downgrades TLS can stop the
+  tunnel from connecting.
+- Tailscale v1.106.6 (was v1.104.7) and yq 4.55.1 (was 4.54.3).
+- The app's own programs are built with Go 1.27.5.
+- torrential itself is unchanged, at 0.7.1.
+
 ## 0.7.1
 
 - torrential 0.7.1. Release notes: [0.7.1](https://github.com/nexxeln/torrential/releases/tag/v0.7.1).
