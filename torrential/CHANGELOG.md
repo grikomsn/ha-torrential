@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.9.0.1
+
+torrential 0.9.0 (was 0.7.1). Release notes: [0.8.0](https://github.com/nexxeln/torrential/releases/tag/v0.8.0),
+[0.8.1](https://github.com/nexxeln/torrential/releases/tag/v0.8.1), [0.9.0](https://github.com/nexxeln/torrential/releases/tag/v0.9.0).
+
+- torrential 0.9.0 is rewritten from scratch, with a torrent engine of its
+  own. It needs less memory and starts faster. The rewrite is new, and
+  torrential says its encryption code has not been audited.
+- Downloads, paired devices and settings carry over. At the first start
+  torrential copies its database to `state.before-0.9.0.bak` in the app's
+  data folder, and doesn't start when the disk has no room for the copy. Make
+  a backup before you update.
+- Switch source while you watch, also during Play on TV.
+- Films and shows play in the language they were made in. `setup --language
+  hindi` always picks another one when a source has it.
+- Anime episodes, batches and romaji names are found.
+- Some Prowlarr or Jackett servers with a private certificate are refused
+  that worked before. Use their `http://` address on the home network.
+- An `HTTPS_PROXY` in `env_vars` whose own address starts with `https://` no
+  longer works. One that starts with `http://` does.
+- The web app stays blank in the browser of some older TVs (Chromium 94, in
+  TVs of 2023). Play on TV doesn't need that browser.
+- The log warns when `downloads_dir` has letters outside plain ASCII, such as
+  `/media/Películas`: torrential saves to another folder, such as
+  `/media/Pel.culas`. The docs explain it.
+
 ## 0.7.1.1
 
 - cloudflared 2026.12.2 (was 2026.11.2). It now needs TLS 1.3 to reach
