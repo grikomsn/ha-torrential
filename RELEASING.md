@@ -58,8 +58,8 @@ every two hours (or from the Actions tab) and keeps one pull request,
    it for you instead when the release is a breaking one (a major bump, or a
    minor bump before 1.0), or the upstream image's entrypoint, CMD,
    environment, user, working directory or ports changed, or the config file
-   format (`crates/daemon/src/config.rs`) or the file layout
-   (`crates/daemon/src/paths.rs`) changed. The PR says which. Check those
+   format (`pkg/daemon/config.blood`) or the file layout
+   (`pkg/daemon/paths.blood`) changed. The PR says which. Check those
    against the scripts and the panel (see below), then merge.
 
 If a newer release comes out while the PR is open, the next run moves the same
@@ -84,8 +84,8 @@ changelog` and both `build` jobs).
 
 The packaging leans on a few things in torrential that a release could
 change. The sync PR checks some of them; for a **needs-review** PR, look for
-them in its release notes (and in the upstream `crates/daemon/src/config.rs`
-and `crates/daemon/src/paths.rs`):
+them in its release notes (and in the upstream `pkg/daemon/config.blood`
+and `pkg/daemon/paths.blood`):
 
 - **Who counts as the server.** A request from `127.0.0.1` needs no pairing
   unless it carries `X-Forwarded-For` or names the `public_address`. Both
