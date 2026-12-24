@@ -58,9 +58,12 @@ MANIFEST_TYPES = (
 # ...").
 CONFIG_KEYS = ("Entrypoint", "Cmd", "Env", "User", "WorkingDir", "ExposedPorts", "Volumes")
 # Upstream source files the packaging leans on, and what for.
+# torrential is built from pkg/ since 0.9.0. The Rust files under crates/ are
+# still in its repository, but nothing that ships is made from them. A file that
+# is missing at either tag asks for a review too.
 UPSTREAM_FILES = {
-    "crates/daemon/src/config.rs": "the config.yaml keys run.sh writes",
-    "crates/daemon/src/paths.rs": "where torrential keeps config.yaml and its files",
+    "pkg/daemon/config.blood": "the config.yaml keys run.sh writes",
+    "pkg/daemon/paths.blood": "where torrential keeps config.yaml and its files",
 }
 
 
