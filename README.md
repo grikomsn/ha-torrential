@@ -23,7 +23,7 @@ Install app → ⋮ → Repositories**, then install **torrential**.
 
 | App | Description |
 | --- | --- |
-| [torrential](torrential/) | torrential 0.7.1 with built-in cloudflared and Tailscale. [Docs](torrential/DOCS.md) |
+| [torrential](torrential/) | torrential 0.9.0 with built-in cloudflared and Tailscale. [Docs](torrential/DOCS.md) |
 
 ## How it fits together
 

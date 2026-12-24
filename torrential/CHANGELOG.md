@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+
+- torrential 0.9.0. Release notes: [0.8.0](https://github.com/nexxeln/torrential/releases/tag/v0.8.0), [0.8.1](https://github.com/nexxeln/torrential/releases/tag/v0.8.1), [0.9.0](https://github.com/nexxeln/torrential/releases/tag/v0.9.0).
+
 ## 0.7.1.1
 
 - cloudflared 2026.12.2 (was 2026.11.2). It now needs TLS 1.3 to reach
