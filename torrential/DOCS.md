@@ -235,6 +235,12 @@ pairing lines in the log name the new one too.
   default, `/media/torrential`, shows up in Home Assistant's media browser
   and in the Samba share. The folder can be on network storage you added to
   Home Assistant.
+- **Names outside plain ASCII**, with letters such as `é` or `日`, are saved
+  with a `.` or `_` for each of them: `Français.mkv` becomes `Fran.ais.mkv`.
+  That goes for `downloads_dir` too, so `/media/Películas` ends up as
+  `/media/Pel.culas`. Use a plain name there; the log warns about others.
+  Don't set `LANG` in `env_vars` once you have downloads: the ones saved
+  under such names are then listed, but not found.
 - **Removed downloads** are moved to `<downloads_dir>/Trash`, not deleted.
   Empty that folder yourself to get the space back.
 - **Plays**, what you watch, go to the app's private data folder.
@@ -298,6 +304,7 @@ action is `hassio.addon_stdin` and the key is `addon:` instead of `app:`.
 | `devices remove 3f9a0c2e` | Locks a device out. |
 | `indexers` | Lists the indexers. |
 | `setup --screen tv --playback hevc` | Ranks titles for a 1080p TV that plays HEVC. |
+| `setup --language hindi` | Plays films and shows in Hindi when a source has it. `auto` goes back to the language each was made in. |
 | `status` | Lists the downloads. |
 | `help` | Lists these. |
 
@@ -339,6 +346,10 @@ torrential indexers add http://homeassistant.local:9696 --key <api key>
 or from Home Assistant with `hassio.app_stdin` and the `args` list above. The
 key is kept in torrential's `config.yaml`, in the app's data folder.
 
+torrential refuses some servers with a certificate of your own, even one your
+other programs accept. Use the server's `http://` address on the home network
+then.
+
 ## Backups and updates
 
 - Home Assistant backups include this app's data folder: torrential's
@@ -378,6 +389,14 @@ key is kept in torrential's `config.yaml`, in the app's data folder.
 - **`tailscale serve failed`:** enable MagicDNS, and HTTPS certificates when
   `domain` is the node's name. **`tailscale funnel failed`:** add the `funnel`
   node attribute.
+- **The web app stays blank on a TV:** the browser of some TVs of 2023
+  (Chromium 94) can't run it. Use **Play on TV** from a phone or computer.
+- **Searches fail with `unsupported scheme https`:** the proxy in
+  `HTTPS_PROXY` has an address that starts with `https://`, which torrential
+  can't use. Give one that starts with `http://`.
+- **torrential doesn't start after the update to 0.9.0, and the log says the
+  disk is too full:** it copies its database first and needs room for that.
+  Nothing was changed; free some space and start the app again.
 - **Play on TV finds no TV:** the TV and Home Assistant must be on the same
   network segment; DLNA discovery doesn't cross VLANs or reach over Tailscale
   or Cloudflare.

@@ -116,6 +116,18 @@ while [ "$i" -lt "$count" ]; do
   i=$((i + 1))
 done
 
+# torrential writes a character outside ASCII as "." or "_" in names on disk
+# unless LANG ends in .UTF-8. LANG isn't set here, because downloads that were
+# saved without it are then no longer found.
+case "${LANG:-}" in
+  *.UTF-8) ;;
+  *)
+    if [ -n "$(printf '%s' "$downloads" | LC_ALL=C tr -d ' -~')" ]; then
+      log "WARNING: 'downloads_dir' has characters outside plain ASCII ($downloads). torrential saves to a folder with another name. Use only plain letters, digits and spaces; see the docs, Downloads and disk space."
+    fi
+    ;;
+esac
+
 # --- Optional helper programs ----------------------------------------------------
 mkdir -p "$RUN_DIR"
 chmod 0700 "$RUN_DIR"
