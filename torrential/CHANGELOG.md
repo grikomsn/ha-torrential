@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.2
+
+- torrential 0.9.2. Release notes: [0.9.2](https://github.com/nexxeln/torrential/releases/tag/v0.9.2).
+- **If you added episodes to a download with 0.9.1**, repair that download once,
+  also when it says `done`: in rare cases part of an added episode is damaged,
+  and updating alone doesn't mend it. Send `status` with the
+  `hassio.app_stdin` action to see the IDs, then `verify <ID> --repair`. The
+  docs explain it under Commands from Home Assistant.
+
 ## 0.9.1
 
 - torrential 0.9.1. Release notes: [0.9.1](https://github.com/nexxeln/torrential/releases/tag/v0.9.1).
