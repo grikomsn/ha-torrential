@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3
+
+- torrential 0.9.3. Release notes: [0.9.3](https://github.com/nexxeln/torrential/releases/tag/v0.9.3).
+
 ## 0.9.2
 
 - torrential 0.9.2. Release notes: [0.9.2](https://github.com/nexxeln/torrential/releases/tag/v0.9.2).
