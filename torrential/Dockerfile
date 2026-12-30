@@ -18,7 +18,7 @@ COPY panel/ /src/panel/
 RUN cd /src/panel && go build -trimpath -ldflags='-s -w' -o /out/torrential-panel .
 
 # Official torrential image (multi-arch: amd64, arm64), on Debian slim.
-FROM ghcr.io/nexxeln/torrential:0.9.3@sha256:1ee67dd6984f86bf17f776961ed201aab084558fe8ec801bb0da4e5cd0d3ae9e
+FROM ghcr.io/nexxeln/torrential:0.9.4@sha256:b6836e75ef852a6587efd78c1583baeed66ee1eea6e0ca85dacd498758613ae4
 
 # Upstream runs as user 1000. Home Assistant apps run as root, which is also
 # what lets torrential write to network storage mounted under /media or /share.
